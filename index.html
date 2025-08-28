@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>MiniLottery</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg1: #0a1120;
+      --bg2: #0d1a2d;
+      --accent: #ffd166;
+      --glass: rgba(255, 255, 255, 0.1);
+      --card: #101c30;
+      --neon: #3ef6b1;
+      --neon-glow: rgba(62, 246, 177, 0.6);
+      --danger: #ff6b6b;
+      --success: #4ecdc4;
+      --text: #e6f3ff;
+      --rabbit-gradient: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      --cat-gradient: linear-gradient(135deg, #a1c4fd, #c2e9fb);
+      --purple-glow: rgba(147, 112, 219, 0.6);
+      --gold: #ffd700;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at top left, #0a1120, #050a14),
+                  radial-gradient(ellipse at bottom right, #142c47, #0a1523);
+      font-family: 'Segoe UI', Roboto, 'Noto Sans Myanmar', system-ui;
+      color: var(--text);
+      overflow-x: hidden;
+      padding: 16px;
+    }
+    
+    /* Premium game window with enhanced glass effect */
+    .game-window {
+      width: min(96%, 500px);
+      max-width: 500px;
+      min-height: 90vh;
+      border-radius: 28px;
+      background: rgba(10, 17, 32, 0.75);
+      backdrop-filter: blur(16px);
+      padding: 24px;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7),
+                 0 0 0 1px rgba(255, 255, 255, 0.08),
+                 inset 0 2px 2px rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    /* Enhanced background particles effect */
+    .particles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+    }
+    
+    .particle {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.4);
+      border-radius: 50%;
+      animation: float 15s infinite linear;
+    }
+    
+    @keyframes float {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-1000%) rotate(720deg); opacity: 0; }
+    }
+    
+    /* Premium Top HUD */
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      z-index: 2;
+    }
+    
+    .title {
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: 1.2px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--glass);
+      padding: 12px 20px;
+      border-radius: 16px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3),
+                  0 0 15px rgba(255, 215, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    
+    .title .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ffd166, #f9c74f);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #1a1200;
+      box-shadow: 0 0 20px rgba(255, 180, 60, 0.6);
+      animation: pulse-glow 3s infinite alternate;
+    }
+    
+    @keyframes pulse-glow {
+      0% { box-shadow: 0 0 15px rgba(255, 180, 60, 0.5); }
+      100% { box-shadow: 0 0 25px rgba(255, 200, 80, 0.8); }
+    }
+    
+    .subhud {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    .stat {
+      background: var(--glass);
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    .balance {
+      background: linear-gradient(90deg, rgba(255, 210, 122, 0.25), rgba(255, 184, 77, 0.25));
+      padding: 12px 20px;
+      border-radius: 16px;
+      font-weight: 700;
+      color: #ffd27a;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      width: 100%;
+      justify-content: center;
+      border: 1px solid rgba(255, 210, 122, 0.2);
+      text-shadow: 0 0 10px rgba(255, 210, 122, 0.5);
+    }
+    
+    /* Main area */
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      flex: 1;
+    }
+    
+    /* Enhanced Stage with premium 3D effect */
+    .stage {
+      flex: 1;
+      perspective: 1200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38vh;
+    }
+    
+    .stage-scene {
+      width: 100%;
+      height: 100%;
+      min-height: 280px;
+      background: linear-gradient(145deg, #0a1425, #0c1e32);
+      border-radius: 24px;
+      transform-style: preserve-3d;
+      position: relative;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5),
+                 inset 0 2px 2px rgba(255, 255, 255, 0.08),
+                 0 0 0 1px rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+    }
+    
+    /* Premium 3D figure with enhanced styling */
+    .figure {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) rotateX(12deg);
+      width: 75%;
+      height: 75%;
+      display: grid;
+      place-items: center;
+      transition: transform 0.6s ease;
+    }
+    
+    .figure-card {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #0e2035, #0a1628);
+      border-radius: 20px;
+      transform: translateZ(50px);
+      box-shadow: 0 40px 80px rgba(0, 0, 0, 0.7),
+                 inset 0 2px 2px rgba(255, 255, 255, 0.08),
+                 0 0 0 1px rgba(255, 255, 255, 0.05);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    
+    .figure-card::after {
+      content: '?';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 100px;
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.1);
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+    }
+    
+    /* Enhanced Countdown timer */
+    .countdown {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--neon);
+      box-shadow: 0 0 20px var(--neon-glow),
+                  inset 0 0 10px rgba(62, 246, 177, 0.3);
+      z-index: 10;
+      border: 2px solid var(--neon);
+      animation: pulse-countdown 1s infinite alternate;
+    }
+    
+    @keyframes pulse-countdown {
+      0% { box-shadow: 0 0 15px var(--neon-glow); }
+      100% { box-shadow: 0 0 25px var(--neon-glow); }
+    }
+    
+    /* Enhanced Lighting effects */
+    .light {
+      position: absolute;
+      left: 30%;
+      top: 20%;
+      width: 220px;
+      height: 220px;
+      filter: blur(60px);
+      opacity: 0.4;
+      background: radial-gradient(circle, rgba(255, 200, 60, 0.8), transparent);
+      mix-blend-mode: overlay;
+      animation: pulse 4s infinite alternate;
+    }
+    
+    .light.second {
+      left: 70%;
+      top: 60%;
+      background: radial-gradient(circle, rgba(62, 246, 177, 0.6), transparent);
+    }
+    
+    @keyframes pulse {
+      0% { opacity: 0.3; transform: scale(0.8); }
+      100% { opacity: 0.5; transform: scale(1.3); }
+    }
+    
+    /* Premium Panel for choices */
+    .panel {
+      width: 100%;
+      background: rgba(14, 26, 45, 0.7);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4),
+                 0 0 0 1px rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    
+    .panel h3 {
+      margin: 0 0 24px 0;
+      font-size: 22px;
+      text-align: center;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      color: var(--accent);
+    }
+    
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    
+    .option {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.25));
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    
+    .option::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.1), transparent);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    
+    .option:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 25px 40px rgba(0, 0, 0, 0.4);
+    }
+    
+    .option:hover::before {
+      opacity: 1;
+    }
+    
+    .option.selected {
+      transform: translateY(-10px);
+      box-shadow: 0 0 30px var(--neon-glow),
+                  0 25px 40px rgba(0, 0, 0, 0.5);
+      outline: 2px solid var(--neon);
+      z-index: 2;
+    }
+    
+    .avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      font-size: 70px;
+      box-shadow: inset 0 -10px 25px rgba(0, 0, 0, 0.6),
+                  0 10px 25px rgba(0, 0, 0, 0.3);
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .avatar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.15), transparent);
+    }
+    
+    .avatar.rabbit {
+      background: var(--rabbit-gradient);
+    }
+    
+    .avatar.cat {
+      background: var(--cat-gradient);
+    }
+    
+    .option.selected .avatar {
+      transform: scale(1.15);
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.3),
+                  inset 0 -10px 25px rgba(0, 0, 0, 0.6);
+      animation: avatar-pulse 2s infinite alternate;
+    }
+    
+    @keyframes avatar-pulse {
+      0% { transform: scale(1.12); }
+      100% { transform: scale(1.18); }
+    }
+    
+    .opt-name {
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 1.2px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+    
+    .money {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    
+    .money .currency {
+      background: linear-gradient(90deg, #ffd27a, #ffb84d);
+      color: #2a1200;
+      padding: 14px 20px;
+      border-radius: 16px;
+      font-weight: 800;
+      min-width: 60px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(255, 180, 60, 0.4);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+    
+    .money input {
+      flex: 1;
+      padding: 16px 20px;
+      border-radius: 16px;
+      border: none;
+      font-size: 18px;
+      text-align: center;
+      background: rgba(10, 25, 35, 0.6);
+      color: var(--text);
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: all 0.3s ease;
+    }
+    
+    .money input:focus {
+      outline: 2px solid var(--neon);
+      box-shadow: 0 0 20px var(--neon-glow),
+                  inset 0 3px 10px rgba(0, 0, 0, 0.4);
+    }
+    
+    .confirm {
+      margin-top: 24px;
+      display: flex;
+      gap: 16px;
+    }
+    
+    .btn {
+      flex: 1;
+      padding: 18px;
+      border-radius: 16px;
+      border: none;
+      font-weight: 900;
+      cursor: pointer;
+      font-size: 18px;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: all 0.7s ease;
+    }
+    
+    .btn:hover::before {
+      left: 100%;
+    }
+    
+    .btn.primary {
+      background: linear-gradient(90deg, var(--neon), #2ab795);
+      color: #042a1f;
+      box-shadow: 0 10px 25px rgba(62, 246, 177, 0.4);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn.primary:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(62, 246, 177, 0.5);
+    }
+    
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+    
+    .btn.ghost:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.35);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    
+    /* Premium footer */
+    .g-foot {
+      margin-top: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 16px;
+      padding: 12px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    
+    /* Enhanced Animation for selected option */
+    @keyframes pulse-selected {
+      0% { box-shadow: 0 0 0 0 var(--neon-glow); }
+      70% { box-shadow: 0 0 0 15px transparent; }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+    
+    .option.selected {
+      animation: pulse-selected 2s infinite;
+    }
+    
+    /* Premium Glass Dialog Styles */
+    .glass-dialog {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(12px);
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.4s ease;
+    }
+    
+    .glass-dialog.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .dialog-content {
+      width: min(90%, 420px);
+      background: rgba(18, 35, 55, 0.85);
+      backdrop-filter: blur(25px);
+      border-radius: 28px;
+      padding: 35px;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6),
+                 0 0 0 1px rgba(255, 255, 255, 0.08),
+                 inset 0 2px 2px rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transform: translateY(30px) scale(0.95);
+      transition: transform 0.5s ease;
+      text-align: center;
+    }
+    
+    .glass-dialog.active .dialog-content {
+      transform: translateY(0) scale(1);
+    }
+    
+    .dialog-icon {
+      font-size: 70px;
+      margin-bottom: 24px;
+      display: inline-block;
+      border-radius: 50%;
+      width: 120px;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      box-shadow: 0 0 40px rgba(62, 246, 177, 0.4);
+      animation: dialog-pulse 3s infinite alternate;
+    }
+    
+    @keyframes dialog-pulse {
+      0% { box-shadow: 0 0 30px rgba(62, 246, 177, 0.4); }
+      100% { box-shadow: 0 0 50px rgba(62, 246, 177, 0.6); }
+    }
+    
+    .dialog-icon.rabbit {
+      background: var(--rabbit-gradient);
+    }
+    
+    .dialog-icon.cat {
+      background: var(--cat-gradient);
+    }
+    
+    .dialog-title {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--neon);
+      text-shadow: 0 0 15px var(--neon-glow);
+    }
+    
+    .dialog-message {
+      font-size: 20px;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+    
+    .dialog-details {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    
+    .dialog-detail {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    
+    .dialog-detail:last-child {
+      border-bottom: none;
+    }
+    
+    .dialog-actions {
+      display: flex;
+      gap: 16px;
+    }
+    
+    .dialog-btn {
+      flex: 1;
+      padding: 16px 24px;
+      border-radius: 16px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 18px;
+      transition: all 0.4s ease;
+    }
+    
+    .dialog-btn.confirm {
+      background: linear-gradient(90deg, var(--neon), #2ab795);
+      color: #042a1f;
+      box-shadow: 0 8px 20px rgba(62, 246, 177, 0.4);
+    }
+    
+    .dialog-btn.close {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+    
+    .dialog-btn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
+    }
+    
+    /* Enhanced Result animation */
+    @keyframes reveal {
+      0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    
+    .result-animation {
+      animation: reveal 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    
+    /* Enhanced Responsive design */
+    @media (max-width: 480px) {
+      .game-window {
+        padding: 20px;
+        border-radius: 24px;
+      }
+      
+      .avatar {
+        width: 90px;
+        height: 90px;
+        font-size: 60px;
+      }
+      
+      .options {
+        gap: 16px;
+      }
+      
+      .option {
+        padding: 16px;
+      }
+      
+      .title {
+        font-size: 20px;
+        padding: 10px 16px;
+      }
+      
+      .stat {
+        font-size: 14px;
+        padding: 8px 14px;
+        margin-bottom: 5px;
+      }
+      
+      .dialog-content {
+        padding: 25px;
+      }
+      
+      .dialog-icon {
+        width: 100px;
+        height: 100px;
+        font-size: 50px;
+      }
+      
+      .dialog-title {
+        font-size: 22px;
+      }
+      
+      .dialog-message {
+        font-size: 18px;
+      }
+      
+      .money input {
+        padding: 14px 16px;
+        font-size: 16px;
+      }
+      
+      .btn {
+        padding: 16px;
+        font-size: 16px;
+      }
+    }
+    
+    /* Touch-friendly improvements */
+    .option, .btn {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    
+    input, button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-window" role="application" aria-label="3D style animal pick">
+    <div class="particles" id="particles"></div>
+    
+    <div class="hud">
+      <div class="title">
+        <div class="logo"><i class="fas fa-crown"></i></div>
+        MiniGame
+      </div>
+      <div class="subhud">
+        <div class="stat"><i class="fas fa-level-up-alt"></i> Level 5</div>
+        <div class="stat"><i class="fas fa-star"></i> XP: 542</div>
+      </div>
+    </div>
+
+    <div class="balance">
+      <i class="fas fa-gem"></i> လက်ကျန်ငွေ: <span id="balanceAmount">9,000,000</span> ₭
+    </div>
+
+    <div class="main">
+      <div class="stage">
+        <div class="stage-scene" id="stage">
+          <div class="countdown" id="countdown">30</div>
+          <div class="light"></div>
+          <div class="light second"></div>
+          <div class="figure" id="figure">
+            <div class="figure-card"></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel" aria-label="Options panel">
+        <h3><i class="fas fa-diamond"></i> ယုန် / ကြောင် ရွေးပါ</h3>
+        <div class="options" role="list">
+          <div class="option" data-type="rabbit" role="listitem" tabindex="0">
+            <div class="avatar rabbit">🐰</div>
+            <div class="opt-name">ယုန်</div>
+          </div>
+          <div class="option" data-type="cat" role="listitem" tabindex="0">
+            <div class="avatar cat">🐱</div>
+            <div class="opt-name">ကြောင်</div>
+          </div>
+        </div>
+
+        <div class="money">
+          <div class="currency">₭</div>
+          <input id="money" type="number" placeholder="လောင်းကြေးထည့်ပါ" inputmode="numeric" min="1" max="9000000" />
+        </div>
+
+        <div class="confirm">
+          <button class="btn ghost" id="reset">
+            <i class="fas fa-times"></i> ပယ်ဖျက်
+          </button>
+          <button class="btn primary" id="confirm">
+            <i class="fas fa-check"></i> လောင်းမည်
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="g-foot">
+      <div><i class="fas fa-crown"></i> GHOST</div>
+      <div>© 2025</div>
+    </div>
+  </div>
+
+  <!-- Glass Dialog -->
+  <div class="glass-dialog" id="glassDialog">
+    <div class="dialog-content">
+      <div class="dialog-icon" id="dialogIcon">🐰</div>
+      <h2 class="dialog-title" id="dialogTitle">လောင်းကြေးအတည်ပြုခြင်း</h2>
+      <p class="dialog-message" id="dialogMessage">သင့်ရွေးချယ်မှုကို အတည်ပြုပါသလား?</p>
+      
+      <div class="dialog-details">
+        <div class="dialog-detail">
+          <span>ရွေးချယ်ထားသောတိရစ္ဆာန်:</span>
+          <span id="dialogAnimal">ယုန်</span>
+        </div>
+        <div class="dialog-detail">
+          <span>လောင်းကြေးပမာဏ:</span>
+          <span id="dialogMoney">0 ₭</span>
+        </div>
+        <div class="dialog-detail">
+          <span>လက်ကျန်ငွေ:</span>
+          <span id="dialogBalance">9,000,000 ₭</span>
+        </div>
+      </div>
+      
+      <div class="dialog-actions">
+        <button class="dialog-btn close" id="dialogClose">
+          <i class="fas fa-times"></i> ပယ်ဖျက်
+        </button>
+        <button class="dialog-btn confirm" id="dialogConfirm">
+          <i class="fas fa-check"></i> အတည်ပြုမည်
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result Dialog -->
+  <div class="glass-dialog" id="resultDialog">
+    <div class="dialog-content">
+      <div class="dialog-icon" id="resultIcon">🐰</div>
+      <h2 class="dialog-title" id="resultTitle">ရလဒ်</h2>
+      <p class="dialog-message" id="resultMessage"></p>
+      
+      <div class="dialog-details">
+        <div class="dialog-detail">
+          <span>သင့်ရွေးချယ်မှု:</span>
+          <span id="resultAnimal">ယုန်</span>
+        </div>
+        <div class="dialog-detail">
+          <span>ထွက်ရှိသည့်ရလဒ်:</span>
+          <span id="resultOutcome">ယုန်</span>
+        </div>
+        <div class="dialog-detail">
+          <span>လောင်းကြေးပမာဏ:</span>
+          <span id="resultBetAmount">0 ₭</span>
+        </div>
+        <div class="dialog-detail">
+          <span>ငွေပမာဏပြောင်းလဲမှု:</span>
+          <span id="resultChange">+0 ₭</span>
+        </div>
+        <div class="dialog-detail">
+          <span>လက်ကျန်ငွေအသစ်:</span>
+          <span id="resultNewBalance">9,000,000 ₭</span>
+        </div>
+      </div>
+      
+      <div class="dialog-actions">
+        <button class="dialog-btn confirm" id="resultConfirm">
+          <i class="fas fa-redo"></i> ထပ်လောင်းမည်
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Create background particles
+    function createParticles() {
+      const particlesContainer = document.getElementById('particles');
+      const particleCount = 20;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        
+        // Random properties
+        const size = Math.random() * 10 + 2;
+        const left = Math.random() * 100;
+        const top = Math.random() * 100;
+        const delay = Math.random() * 15;
+        
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.left = `${left}%`;
+        particle.style.top = `${top}%`;
+        particle.style.animationDelay = `${delay}s`;
+        particle.style.opacity = Math.random() * 0.5;
+        
+        particlesContainer.appendChild(particle);
+      }
+    }
+    
+    // Initialize game variables
+    let balance = 9000000;
+    let selectedOption = null;
+    let betAmount = 0;
+    let countdownValue = 30;
+    let countdownInterval;
+    let gameInProgress = false;
+    
+    // DOM Elements
+    const options = document.querySelectorAll('.option');
+    const moneyInput = document.getElementById('money');
+    const confirmBtn = document.getElementById('confirm');
+    const resetBtn = document.getElementById('reset');
+    const balanceDisplay = document.getElementById('balanceAmount');
+    const countdownDisplay = document.getElementById('countdown');
+    const figure = document.getElementById('figure');
+    const glassDialog = document.getElementById('glassDialog');
+    const resultDialog = document.getElementById('resultDialog');
+    const dialogIcon = document.getElementById('dialogIcon');
+    const dialogTitle = document.getElementById('dialogTitle');
+    const dialogMessage = document.getElementById('dialogMessage');
+    const dialogAnimal = document.getElementById('dialogAnimal');
+    const dialogMoney = document.getElementById('dialogMoney');
+    const dialogBalance = document.getElementById('dialogBalance');
+    const dialogClose = document.getElementById('dialogClose');
+    const dialogConfirm = document.getElementById('dialogConfirm');
+    const resultIcon = document.getElementById('resultIcon');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultMessage = document.getElementById('resultMessage');
+    const resultAnimal = document.getElementById('resultAnimal');
+    const resultOutcome = document.getElementById('resultOutcome');
+    const resultBetAmount = document.getElementById('resultBetAmount');
+    const resultChange = document.getElementById('resultChange');
+    const resultNewBalance = document.getElementById('resultNewBalance');
+    const resultConfirm = document.getElementById('resultConfirm');
+    
+    // Initialize the game
+    function initGame() {
+      createParticles();
+      updateBalance();
+      startCountdown();
+      
+      // Add event listeners
+      options.forEach(option => {
+        option.addEventListener('click', () => selectOption(option));
+      });
+      
+      confirmBtn.addEventListener('click', showConfirmationDialog);
+      resetBtn.addEventListener('click', resetSelection);
+      dialogClose.addEventListener('click', () => glassDialog.classList.remove('active'));
+      dialogConfirm.addEventListener('click', confirmBet);
+      resultConfirm.addEventListener('click', () => {
+        resultDialog.classList.remove('active');
+        resetSelection();
+      });
+    }
+    
+    // Select an option
+    function selectOption(option) {
+      if (gameInProgress) return;
+      
+      // Remove selected class from all options
+      options.forEach(opt => opt.classList.remove('selected'));
+      
+      // Add selected class to clicked option
+      option.classList.add('selected');
+      selectedOption = option.dataset.type;
+      
+      // Update dialog animal
+      dialogAnimal.textContent = selectedOption === 'rabbit' ? 'ယုန်' : 'ကြောင်';
+      dialogIcon.textContent = selectedOption === 'rabbit' ? '🐰' : '🐱';
+    }
+    
+    // Reset selection
+    function resetSelection() {
+      options.forEach(opt => opt.classList.remove('selected'));
+      moneyInput.value = '';
+      selectedOption = null;
+      betAmount = 0;
+    }
+    
+    // Show confirmation dialog
+    function showConfirmationDialog() {
+      if (!selectedOption) {
+        alert('ကျေးဇူးပြု၍ တိရစ္ဆာန်တစ်ကောင်ကို ရွေးချယ်ပါ။');
+        return;
+      }
+      
+      betAmount = parseInt(moneyInput.value);
+      
+      if (!betAmount || betAmount <= 0) {
+        alert('ကျေးဇူးပြု၍ မှန်ကန်သော လောင်းကြေးပမာဏကို ထည့်သွင်းပါ။');
+        return;
+      }
+      
+      if (betAmount > balance) {
+        alert('သင့်တွင် လုံလောက်သော ငွေပမာဏ မရှိပါ။');
+        return;
+      }
+      
+      // Update dialog content
+      dialogMoney.textContent = `${betAmount.toLocaleString()} ₭`;
+      dialogBalance.textContent = `${balance.toLocaleString()} ₭`;
+      
+      // Show dialog
+      glassDialog.classList.add('active');
+    }
+    
+    // Confirm bet and start the game
+    function confirmBet() {
+      glassDialog.classList.remove('active');
+      gameInProgress = true;
+      
+      // Deduct bet amount from balance
+      balance -= betAmount;
+      updateBalance();
+      
+      // Start the countdown from 3 for dramatic effect
+      countdownValue = 3;
+      countdownDisplay.textContent = countdownValue;
+      countdownDisplay.style.color = 'var(--neon)';
+      countdownDisplay.style.fontSize = '50px';
+      
+      clearInterval(countdownInterval);
+      
+      const countdown = setInterval(() => {
+        countdownValue--;
+        countdownDisplay.textContent = countdownValue;
+        
+        if (countdownValue <= 0) {
+          clearInterval(countdown);
+          revealResult();
+        }
+      }, 1000);
+    }
+    
+    // Reveal the result
+    function revealResult() {
+      // Generate random result (rabbit or cat)
+      const randomResult = Math.random() > 0.5 ? 'rabbit' : 'cat';
+      const resultEmoji = randomResult === 'rabbit' ? '🐰' : '🐱';
+      
+      // Update figure with result
+      figure.innerHTML = '';
+      const resultCard = document.createElement('div');
+      resultCard.classList.add('figure-card', 'result-animation');
+      resultCard.textContent = resultEmoji;
+      resultCard.style.fontSize = '120px';
+      resultCard.style.background = randomResult === 'rabbit' ? 
+        'var(--rabbit-gradient)' : 'var(--cat-gradient)';
+      figure.appendChild(resultCard);
+      
+      // Calculate win/loss
+      const isWin = selectedOption === randomResult;
+      const winAmount = isWin ? betAmount * 2 : 0;
+      const changeAmount = isWin ? winAmount : -betAmount;
+      
+      if (isWin) {
+        balance += winAmount;
+        updateBalance();
+      }
+      
+      // Update result dialog
+      resultIcon.textContent = resultEmoji;
+      resultIcon.style.background = randomResult === 'rabbit' ? 
+        'var(--rabbit-gradient)' : 'var(--cat-gradient)';
+      resultTitle.textContent = isWin ? 'အနိုင်ရပြီ!' : 'ရှုံးနိမ့်ပြီ';
+      resultTitle.style.color = isWin ? 'var(--neon)' : 'var(--danger)';
+      resultMessage.textContent = isWin ? 
+        'ဂုဏ်ယူပါသည်! သင်အနိုင်ရရှိခဲ့ပါသည်!' : 
+        'နောက်တစ်ကြိမ် ကြိုးစားကြည့်ပါ!';
+      resultAnimal.textContent = selectedOption === 'rabbit' ? 'ယုန်' : 'ကြောင်';
+      resultOutcome.textContent = randomResult === 'rabbit' ? 'ယုန်' : 'ကြောင်';
+      resultBetAmount.textContent = `${betAmount.toLocaleString()} ₭`;
+      resultChange.textContent = `${changeAmount > 0 ? '+' : ''}${changeAmount.toLocaleString()} ₭`;
+      resultChange.style.color = isWin ? 'var(--neon)' : 'var(--danger)';
+      resultNewBalance.textContent = `${balance.toLocaleString()} ₭`;
+      
+      // Show result dialog after a short delay
+      setTimeout(() => {
+        resultDialog.classList.add('active');
+        gameInProgress = false;
+      }, 1500);
+    }
+    
+    // Update balance display
+    function updateBalance() {
+      balanceDisplay.textContent = balance.toLocaleString();
+    }
+    
+    // Start the countdown timer
+    function startCountdown() {
+      countdownValue = 30;
+      countdownDisplay.textContent = countdownValue;
+      countdownDisplay.style.color = 'var(--neon)';
+      countdownDisplay.style.fontSize = '28px';
+      
+      clearInterval(countdownInterval);
+      
+      countdownInterval = setInterval(() => {
+        countdownValue--;
+        countdownDisplay.textContent = countdownValue;
+        
+        if (countdownValue <= 10) {
+          countdownDisplay.style.color = 'var(--danger)';
+          countdownDisplay.style.animation = 'pulse-countdown 0.5s infinite alternate';
+        }
+        
+        if (countdownValue <= 0) {
+          clearInterval(countdownInterval);
+          if (!gameInProgress) {
+            // Auto select a random option and bet if user didn't
+            if (!selectedOption) {
+              const randomOption = Math.random() > 0.5 ? options[0] : options[1];
+              selectOption(randomOption);
+              moneyInput.value = Math.floor(Math.random() * 1000) + 100;
+              showConfirmationDialog();
+            }
+          }
+        }
+      }, 1000);
+    }
+    
+    // Initialize the game when page loads
+    window.addEventListener('load', initGame);
+  </script>
+</body>
+</html>
